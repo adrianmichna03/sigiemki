@@ -113,6 +113,9 @@ public class DaysWidget extends AppWidgetProvider {
         for (int i = 0; i < 3; i++) {
             RemoteViews day = day(c, today, i, days.get(i), i == 0 || allBig);
             day.setInt(R.id.dzien, "setGravity", RZEDY[i]);
+            // lista wystaje 3 dp w dół na odstęp pod ostatnim wpisem, a pusty dzień go nie ma
+            int gap = i == 2 && days.get(2).isEmpty() ? Math.round(3 * c.getResources().getDisplayMetrics().density) : 0;
+            day.setViewPadding(R.id.dzien, 0, 0, 0, gap);
             day.setOnClickPendingIntent(R.id.dzien, MainActivity.open(c, 100 + i, today.plusDays(i)));
             v.addView(R.id.dni, day);
         }
