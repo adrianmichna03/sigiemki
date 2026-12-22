@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sigiemki</string>
+    <string name="adres" translatable="false">https://adrianmichna03.github.io/sigiemki/</string>
+    <string name="widget_nazwa">Sigiemki, tydzień</string>
+    <string name="widget_opis">Wasz tydzień. Dotknij dnia, żeby zobaczyć jego plan.</string>
+</resources>

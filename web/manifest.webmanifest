@@ -1,0 +1,1 @@
+{ "name": "Sigiemki", "short_name": "Sigiemki", "lang": "pl", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#EEF1FA", "theme_color": "#EEF1FA", "icons": [{ "src": "ikona.png", "sizes": "512x512", "type": "image/png" }] }

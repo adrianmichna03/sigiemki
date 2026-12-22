@@ -1,0 +1,36 @@
+name: Aplikacja APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'web/wersja.json', 'test/PlanTest.java', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: apk }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testy
+        run: |
+          javac -encoding UTF-8 -d /tmp/testy android/java/pl/sigiemki/Plan.java test/PlanTest.java
+          java -cp /tmp/testy pl.sigiemki.PlanTest
+      - name: Budowanie
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::Brak sekretu SIGNING_KEY (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          bash android/build.sh
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(python3 -c 'import json; print(json.load(open("web/wersja.json"))["apk"])')
+          if gh release view "$V" > /dev/null 2>&1; then
+            gh release upload "$V" sigiemki.apk --clobber
+          else
+            gh release create "$V" sigiemki.apk --title "Sigiemki ${V#v}" --notes "Pobierz sigiemki.apk na telefon z Androidem i zainstaluj."
+          fi

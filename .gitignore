@@ -1,0 +1,5 @@
+android/out/
+sigiemki.apk
+SIGNING_KEY*
+*.p12
+dane*.json
