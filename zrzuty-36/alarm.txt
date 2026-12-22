@@ -1,0 +1,4 @@
+      tag=*walarm*:pl.sigiemki.PRZYPOMNIJ
+      type=RTC_WAKEUP origWhen=2026-12-22 17:00:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1m14s902ms app_standby=-6s557ms device_idle=-- battery_saver=-6s557ms
+      whenElapsed=+1m14s902ms maxWhenElapsed=+1m14s902ms
