@@ -18,7 +18,7 @@ import org.json.JSONObject;
 
 /** Kopia wydarzeń w telefonie dla widgetu i przypomnień oraz jej odświeżanie, gdy aplikacja jest zamknięta. */
 final class Data {
-    private static final String[] FIELDS = {"d", "dk", "h", "e", "t", "w", "k", "p", "z", "r", "ch"};
+    private static final String[] FIELDS = {"d", "dk", "h", "e", "t", "w", "k", "p", "z", "r", "ch", "a"};
 
     private Data() {}
 
@@ -55,7 +55,7 @@ final class Data {
                 JSONObject o = a.optJSONObject(i);
                 Plan.Event e = o == null ? null : Plan.event(o.optString("id"), o.optString("d"), o.optString("dk"),
                         o.optString("h"), o.optString("e"), o.optString("t"), o.optString("w"), o.optString("k"),
-                        o.optString("p"), people(o.optJSONArray("z")), o.optInt("r", 60), o.optLong("ch", 0));
+                        o.optString("p"), people(o.optJSONArray("z")), o.optInt("r", 60), o.optLong("ch", 0), o.optBoolean("a"));
                 if (e != null) out.add(e);
             }
         } catch (JSONException e) {
@@ -111,6 +111,7 @@ final class Data {
         if (v.has("stringValue")) return v.getString("stringValue");
         if (v.has("integerValue")) return Long.parseLong(v.getString("integerValue"));
         if (v.has("doubleValue")) return v.getDouble("doubleValue");
+        if (v.has("booleanValue")) return v.getBoolean("booleanValue");
         JSONArray out = new JSONArray();
         JSONObject list = v.optJSONObject("arrayValue");
         JSONArray in = list == null ? null : list.optJSONArray("values");

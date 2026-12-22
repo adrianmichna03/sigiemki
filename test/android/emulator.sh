@@ -55,6 +55,14 @@ m = re.search(r"content-desc=\"[^\"]*" + sys.argv[1] + r"[^\"]*\"[^>]*?bounds=\"
 print((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)' "$1"
 }
 
+srodek() { # to samo, ale po widocznym tekście
+  "$A" shell uiautomator dump /sdcard/u.xml > /dev/null
+  "$A" shell cat /sdcard/u.xml | python3 -c '
+import re, sys
+m = re.search(r"text=\"" + sys.argv[1] + r"\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", sys.stdin.read())
+print((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)' "$1"
+}
+
 echo "== Pierwsze uruchomienie"
 "$A" install -r "$KOD/sigiemki.apk"
 "$A" install -r "$TMP/host2.apk"
@@ -93,7 +101,7 @@ zrzut 6-duzo-dzien 6
 echo "== Przypomnienie"
 for i in $(seq 40); do
   "$A" shell dumpsys notification --noredact > "$TMP/n.txt"
-  grep -q 'pkg=pl.sigiemki ' "$TMP/n.txt" && break
+  grep -q 'channel=wazne' "$TMP/n.txt" && break
   [ "$i" = 40 ] && { echo "Powiadomienie nie przyszło"; exit 1; }
   sleep 5
 done
@@ -101,13 +109,22 @@ grep -A60 'pkg=pl.sigiemki ' "$TMP/n.txt" | grep -E 'android\.(title|text)=' | h
 "$A" shell cmd statusbar expand-notifications
 zrzut 7-powiadomienie
 "$A" shell cmd statusbar collapse
+"$A" shell input keyevent SLEEP; sleep 2
+dane teraz
+zrzut 8-budzik 8
+"$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | head -2
+"$A" shell input tap $(srodek 'Wyłącz') || true
+"$A" shell input keyevent WAKEUP; "$A" shell wm dismiss-keyguard; sleep 2
+"$A" shell dumpsys notification --noredact | grep -q 'channel=wazne ' && echo "UWAGA: budzik nadal w powiadomieniach" || echo "Budzik wyłączony"
+"$A" shell am start -W -n pl.sigiemki.host/.Host > /dev/null; sleep 3
+"$A" shell cmd statusbar collapse
 
 echo "== Dotknięcie dnia w widgecie"
 "$A" shell input tap $(punkt 'jutro, ')
 sleep 8
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | head -2
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q 'pl.sigiemki/.MainActivity'
-zrzut 8-po-dotknieciu 4
+zrzut 9-po-dotknieciu 4
 
 echo "== Awarie"
 "$A" logcat -b crash -d > "$OUT/awarie.txt"

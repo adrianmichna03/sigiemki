@@ -32,9 +32,10 @@ final class Plan {
         final LocalTime start, end;
         final int remind;
         final long changed;
+        final boolean important;
 
         private Event(String id, LocalDate day, LocalDate last, LocalTime start, LocalTime end, String title,
-                String who, String kind, String place, String people, int remind, long changed) {
+                String who, String kind, String place, String people, int remind, long changed, boolean important) {
             this.id = id;
             this.day = day;
             this.last = last;
@@ -47,6 +48,7 @@ final class Plan {
             this.people = people;
             this.remind = remind;
             this.changed = changed;
+            this.important = important;
         }
 
         boolean trip() {
@@ -91,11 +93,11 @@ final class Plan {
 
     /** Wydarzenie z danych aplikacji albo null, gdy data jest niepoprawna. */
     static Event event(String id, String d, String dk, String h, String e, String t, String w, String k,
-            String p, String z, int r, long ch) {
+            String p, String z, int r, long ch, boolean a) {
         LocalDate day = date(d), last = date(dk);
         if (day == null) return null;
         if (!k.equals("wyjazd") || last == null || last.isBefore(day)) last = day;
-        return new Event(id, day, last, time(h), time(e), t, w, k, p, z, r, ch);
+        return new Event(id, day, last, time(h), time(e), t, w, k, p, z, r, ch, a);
     }
 
     private static LocalDate date(String s) {
@@ -241,11 +243,14 @@ final class Plan {
     static final class Alarm {
         final LocalDateTime at, until;
         final Event event;
+        /** Ma dzwonić jak budzik: ważne wydarzenie najwyżej dobę przed początkiem. */
+        final boolean loud;
 
-        Alarm(LocalDateTime at, LocalDateTime until, Event event) {
+        Alarm(LocalDateTime at, LocalDateTime until, Event event, boolean loud) {
             this.at = at;
             this.until = until;
             this.event = event;
+            this.loud = loud;
         }
     }
 
@@ -257,7 +262,7 @@ final class Plan {
             LocalDateTime s = e.start != null ? e.day.atTime(e.start) : e.day.atTime(9, 0);
             LocalDateTime until = e.start != null ? s.plusMinutes(5) : e.day.atTime(20, 0);
             int[] before = e.remind == TYDZIEN_I_DZIEN ? new int[] {10080, 1440} : new int[] {e.remind};
-            for (int m : before) out.add(new Alarm(s.minusMinutes(m), until, e));
+            for (int m : before) out.add(new Alarm(s.minusMinutes(m), until, e, e.important && m <= 1440));
         }
         out.sort(Comparator.comparing((Alarm a) -> a.at));
         return out;

@@ -6,10 +6,9 @@
     <color name="dim">#B4BAE0</color>
     <color name="adi">#9DB9FF</color>
     <color name="san">#FFA3C4</color>
+    <color name="w_tlo">#171B36</color>
+    <color name="w_wpis">#242B52</color>
+    <color name="dzis">#343C74</color>
     <color name="raz">#86E3BC</color>
-    <color name="adi_t">#2B3A75</color>
-    <color name="san_t">#54264A</color>
-    <color name="raz_t">#1B4F4C</color>
-    <color name="dzis">#F0B437</color>
     <bool name="jasny">false</bool>
 </resources>

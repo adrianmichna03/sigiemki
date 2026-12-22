@@ -11,7 +11,7 @@ class PlanTest {
     private static int id;
 
     static Plan.Event ev(String d, String dk, String h, String e, String w, String k, String t, int r) {
-        return Plan.event("e" + id++, d, dk, h, e, t, w, k, "", "", r, 0);
+        return Plan.event("e" + id++, d, dk, h, e, t, w, k, "", "", r, 0, false);
     }
 
     static void eq(Object got, Object want) {
@@ -50,7 +50,7 @@ class PlanTest {
         eq(free(nd, ev("2026-12-25", "2026-12-27", "", "16:00", "adi", "wyjazd", "Zakopane", 60)), "960-1320");
 
         String dzis = "2026-12-22T12:00";
-        Plan.Event nocka = Plan.event("n", "2026-12-22", "", "20:00", "08:00", "Praca", "san", "praca", "", "Jan K.", 60, 0);
+        Plan.Event nocka = Plan.event("n", "2026-12-22", "", "20:00", "08:00", "Praca", "san", "praca", "", "Jan K.", 60, 0, false);
         eq(entries(wt, dzis), "");
         eq(entries(wt, dzis, nocka), "san noc Sandra, nocka / 20:00–8:00 / 20:00–8:00, z: Jan K.");
         eq(entries(wt.plusDays(1), dzis, nocka), "");
@@ -76,12 +76,14 @@ class PlanTest {
         StringBuilder s = new StringBuilder();
         for (Plan.Alarm x : al) s.append(x.at).append(' ');
         eq(s.toString().trim(), "2026-12-22T19:00 2026-12-23T08:00 2027-01-30T10:00 2027-02-05T10:00");
+        List<Plan.Alarm> wazne = Plan.alarms(Arrays.asList(Plan.event("w", "2027-02-06", "", "10:00", "", "x", "san", "egzamin", "", "", Plan.TYDZIEN_I_DZIEN, 0, true)));
+        eq(wazne.get(0).loud + " " + wazne.get(1).loud + " " + al.get(0).loud, "false true false"); // tydzień wcześniej jeszcze cicho
         eq(al.get(0).until, LocalDateTime.of(2026, 12, 22, 20, 5));
         eq(al.get(1).until, LocalDateTime.of(2026, 12, 23, 20, 0));
 
-        eq(Plan.when(Plan.event("x", "2026-12-22", "", "20:00", "08:00", "Praca", "san", "praca", "", "Jan K.", 60, 0), wt), "dziś o 20:00, z: Jan K.");
-        eq(Plan.when(Plan.event("x", "2026-12-23", "2026-12-24", "06:00", "", "Zakopane", "adi", "wyjazd", "", "", 1440, 0), wt), "Adi, jutro, wyjazd o 6:00");
-        eq(Plan.when(Plan.event("x", "2026-12-29", "", "", "", "Kino", "raz", "wyjscie", "Rynek", "", 1440, 0), wt), "Razem, za tydzień, wt 29 grudnia, Rynek");
+        eq(Plan.when(Plan.event("x", "2026-12-22", "", "20:00", "08:00", "Praca", "san", "praca", "", "Jan K.", 60, 0, false), wt), "dziś o 20:00, z: Jan K.");
+        eq(Plan.when(Plan.event("x", "2026-12-23", "2026-12-24", "06:00", "", "Zakopane", "adi", "wyjazd", "", "", 1440, 0, false), wt), "Adi, jutro, wyjazd o 6:00");
+        eq(Plan.when(Plan.event("x", "2026-12-29", "", "", "", "Kino", "raz", "wyjscie", "Rynek", "", 1440, 0, false), wt), "Razem, za tydzień, wt 29 grudnia, Rynek");
         System.out.println("widget i przypomnienia ok");
     }
 }

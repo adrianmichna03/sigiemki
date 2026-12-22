@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="46dp"
     android:layout_marginBottom="3dp"
-    android:background="@drawable/w_pusto"
+    android:background="@drawable/w_wpis"
     android:gravity="center_vertical"
     android:paddingStart="14dp"
     android:paddingEnd="10dp"

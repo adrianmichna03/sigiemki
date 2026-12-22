@@ -151,10 +151,8 @@ public class DaysWidget extends AppWidgetProvider {
     }
 
     private static RemoteViews entry(Context c, Plan.Entry e, boolean big) {
-        boolean adi = e.who.equals("adi"), san = e.who.equals("san");
-        int color = adi ? R.color.adi : san ? R.color.san : R.color.raz;
+        int color = e.who.equals("adi") ? R.color.adi : e.who.equals("san") ? R.color.san : R.color.raz;
         RemoteViews v = new RemoteViews(c.getPackageName(), big ? R.layout.widget_duzy : R.layout.widget_maly);
-        v.setInt(R.id.wpis, "setBackgroundResource", adi ? R.drawable.w_adi : san ? R.drawable.w_san : R.drawable.w_raz);
         v.setImageViewResource(R.id.ikona, icon(e.icon));
         if (Build.VERSION.SDK_INT >= 31) v.setColorStateList(R.id.ikona, "setImageTintList", color);
         else v.setInt(R.id.ikona, "setColorFilter", c.getColor(color));

@@ -1,4 +1,4 @@
-"""Zmyślone wydarzenia na najbliższe dni (argument: malo albo duzo), zapisane tak, jak aplikacja trzyma je w telefonie."""
+"""Zmyślone wydarzenia na najbliższe dni (argument: malo, duzo albo teraz), zapisane tak, jak aplikacja trzyma je w telefonie."""
 import html
 import json
 import sys
@@ -27,12 +27,17 @@ BUSY: list[dict[str, object]] = [
     ev(2, "san", "egzamin", "Chemia", "18:00"),
     ev(2, "raz", "urodziny", "Urodziny mamy"),
     ev(2, "adi", "inne", "Mechanik", "12:00"),
-    ev(0, "raz", "wyjscie", "Teatr", soon.strftime("%H:%M"), d=str(soon.date()), r=60),
+    ev(0, "raz", "wyjscie", "Teatr", soon.strftime("%H:%M"), d=str(soon.date()), r=60, a=True),
 ]
-events: list[dict[str, object]] = BUSY if sys.argv[1] == "duzo" else CALM
+late: datetime = now + timedelta(minutes=30)  # czas przypomnienia minął pół godziny temu, więc dzwoni od razu
+NOW: list[dict[str, object]] = [ev(0, "san", "egzamin", "Anatomia", late.strftime("%H:%M"), d=str(late.date()), r=60, a=True, p="aula A")]
+events: list[dict[str, object]] = {"malo": CALM, "duzo": BUSY, "teraz": NOW}[sys.argv[1]]
 for i, e in enumerate(events):
     e["id"] = f"x{i}"
 
 print("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>")
 print(f'<string name="events">{html.escape(json.dumps(events, ensure_ascii=False))}</string>')
-print('<string name="token">test</string>\n</map>')
+print('<string name="token">test</string>')
+if events is NOW:
+    print('<long name="shown" value="0" />')
+print('</map>')

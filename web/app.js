@@ -43,7 +43,7 @@ const head = (small, big, right = '', left = '') => `<header>${left}<div>${small
 const okr = (a, icon, label, x = '') => `<button class="ok" id="b-${a}${x ? '-' + icon : ''}" data-a="${a}" ${x} aria-label="${label}">${svg(icon, 21, 2.2)}</button>`;
 const close = () => okr('wstecz', 'x', 'Zamknij');
 const dt = (d, m) => `<span class="dt${d === today ? ' dzis' : ''}">${d === today ? 'dziś' : DN[L.dow(d)]}<span class="num">${dl(d)}</span>${m ? ml(d).slice(0, 3) : ''}</span>`;
-const card = (ev, extra = '') => `<span class="ev ${ev.w}${ev.k === 'egzamin' ? ' egz' : ''}">${ik(ev.k)}<span><strong>${esc(title(ev))}${isNew(ev) ? '<span class="nowe">nowe</span>' : ''}</strong><small>${esc(sub(ev))}${extra}</small></span></span>`;
+const card = (ev, extra = '') => `<span class="ev ${ev.w}${ev.k === 'egzamin' ? ' egz' : ''}">${ik(ev.k)}<span><strong>${esc(title(ev))}${ev.a ? '<span class="wazne">ważne</span>' : ''}${isNew(ev) ? '<span class="nowe">nowe</span>' : ''}</strong><small>${esc(sub(ev))}${extra}</small></span></span>`;
 const legend = '<div class="kto"><span class="adi"><i class="kw"></i>Adi</span><span class="san"><i class="kw"></i>Sandra</span><span class="raz"><i class="kw"></i>razem</span></div>';
 const seg = (a, v, on, txt, cls = 'ink') => `<button class="seg ${cls}" id="${a}-${v}" data-a="${a}" data-v="${v}" aria-pressed="${on}">${txt}</button>`;
 const upcoming = () => store.list.filter(e => L.last(e) >= today).sort(L.order);
@@ -140,6 +140,7 @@ ${w ? `<div class="s3">${[['08:00', '20:00', 'dzień 8–20'], ['20:00', '08:00'
 <div class="pole">Z kim na zmianie<div class="osoby" style="margin-top:6px">${mates.map((m, i) => `<button type="button" class="seg san" id="kim-${i}" data-a="kim" data-v="${esc(m)}" aria-pressed="${f.z.includes(m)}">${esc(m)}</button>`).join('')}<input id="f-kim" name="kim" aria-label="Dopisz osobę" placeholder="Dopisz osobę" maxlength="40" autocomplete="off"><button type="button" class="seg" data-a="kim-dodaj" id="kim-dodaj">Dodaj</button></div></div>` : `<label class="pole">Miejsce<input id="f-p" name="p" maxlength="80" autocomplete="off" placeholder="Opcjonalnie" value="${esc(f.p)}"></label>`}
 <label class="pole">Notatka<input id="f-n" name="n" maxlength="300" autocomplete="off" placeholder="Opcjonalnie" value="${esc(f.n)}"></label>
 <label class="pole">Przypomnienie u Adiego<select id="f-r" name="r">${REM.map(([v, t]) => `<option value="${v}"${+f.r === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+<button type="button" class="wr" style="padding:0" role="switch" id="f-a" data-a="wazne-form" aria-checked="${!!f.a}"><span><b>Ważne</b><span class="dim">telefon Adiego zadzwoni jak budzik</span></span><span class="sw"></span></button>
 <button type="button" class="wr" style="padding:0" role="switch" id="f-o" data-a="odlicz-form" aria-checked="${!!f.o}"><span><b>Odliczaj dni</b><span class="dim">pokaż na liście u góry</span></span><span class="sw"></span></button>
 <p class="blad" id="blad" role="alert" hidden></p>
 <button class="wiel" id="zapisz">Zapisz</button>${f.id ? '<button type="button" class="usun" data-a="usun">Usuń wydarzenie</button>' : ''}</form>`;
@@ -197,7 +198,7 @@ const parseEvents = text => {
   try {
     const x = JSON.parse(text); if (!Array.isArray(x)) return null;
     const ok = x.filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && typeof e.t === 'string' && WHO[e.w] && KIND[e.k]);
-    return ok.length === x.length && ok.length && ok.length <= 400 ? ok.map(e => ({ id: String(e.id || uid()), d: e.d, dk: e.dk || '', h: e.h || '', e: e.e || '', t: e.t.slice(0, 80), w: e.w, k: e.k, z: Array.isArray(e.z) ? e.z.map(String) : [], p: String(e.p || ''), n: String(e.n || ''), o: !!e.o, r: Number.isFinite(e.r) ? e.r : 60 })) : null;
+    return ok.length === x.length && ok.length && ok.length <= 400 ? ok.map(e => ({ id: String(e.id || uid()), d: e.d, dk: e.dk || '', h: e.h || '', e: e.e || '', t: e.t.slice(0, 80), w: e.w, k: e.k, z: Array.isArray(e.z) ? e.z.map(String) : [], p: String(e.p || ''), n: String(e.n || ''), o: !!e.o, a: !!e.a, r: Number.isFinite(e.r) ? e.r : 60 })) : null;
   } catch (e) { return null; }
 };
 const jsonPreview = xs => xs ? `<p style="padding:0 4px">${xs.length} ${L.plural(xs.length, 'wydarzenie', 'wydarzenia', 'wydarzeń')}, od ${long([...xs].sort(L.order)[0].d)} do ${long([...xs].sort(L.order).pop().d)}. Dopiszemy je do kalendarza, nic nie zostanie usunięte.</p><button class="wiel" id="i-ok">Zapisz wydarzenia</button>` : '<p class="blad" role="alert">Nie udało się odczytać tych danych.</p>';
@@ -209,6 +210,7 @@ const diffTxt = (a, b) => {
   if (a.w !== b.w) out.push(`${WHO[a.w]} na ${WHO[b.w]}`);
   if ((a.z || []).join() !== (b.z || []).join()) out.push('z kim: ' + ((b.z || []).join(', ') || 'nikt'));
   if (!!a.o !== !!b.o) out.push(b.o ? 'włączone odliczanie' : 'wyłączone odliczanie');
+  if (!!a.a !== !!b.a) out.push(b.a ? 'oznaczone jako ważne' : 'już nie ważne');
   if (!out.length) out.push('szczegóły');
   return `${full(b.d)}: ${out.join('; ')}`;
 };
@@ -250,7 +252,7 @@ const toast = (txt, undo) => { clearTimeout(toastT); toastEl.innerHTML = `<span>
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const commit = async (ops, log) => { try { await store.commit(ops, { id: uid(), at: Date.now(), by: store.me, ...log }); return true; } catch (e) { console.error(e); toast('Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.'); return false; } };
 const set = ev => ({ op: 'set', ev }), del = id => ({ op: 'del', id });
-const clean = f => ({ id: f.id, d: f.d, dk: f.k === 'wyjazd' ? f.dk || f.d : '', h: f.h, e: f.h || f.k === 'wyjazd' ? f.e : '', t: f.k === 'praca' ? 'Praca' : f.t.trim().slice(0, 80), w: f.w, k: f.k, z: f.k === 'praca' ? f.z : [], p: f.k === 'praca' ? '' : f.p.trim(), n: f.n.trim(), o: !!f.o, r: +f.r, by: f.by || store.me, at: f.at || Date.now(), ch: Date.now() });
+const clean = f => ({ id: f.id, d: f.d, dk: f.k === 'wyjazd' ? f.dk || f.d : '', h: f.h, e: f.h || f.k === 'wyjazd' ? f.e : '', t: f.k === 'praca' ? 'Praca' : f.t.trim().slice(0, 80), w: f.w, k: f.k, z: f.k === 'praca' ? f.z : [], p: f.k === 'praca' ? '' : f.p.trim(), n: f.n.trim(), o: !!f.o, a: !!f.a && +f.r >= 0, r: +f.r, by: f.by || store.me, at: f.at || Date.now(), ch: Date.now() });
 const remove = async ev => { if (await commit([del(ev.id)], { a: 'del', ev: null, old: ev })) toast('Usunięto: ' + title(ev), () => commit([set({ ...ev, ch: Date.now() })], { a: 'add', ev, old: null })); };
 const undo = async x => {
   const t = Date.now();
@@ -276,6 +278,7 @@ const A = {
   osoba: b => { F.w = b.dataset.v; render(); }, zmiana: b => { [F.h, F.e] = b.dataset.v.split('-'); render(); },
   kim: b => { const v = b.dataset.v; F.z = F.z.includes(v) ? F.z.filter(x => x !== v) : [...F.z, v]; render(); },
   'kim-dodaj': () => { const v = $('#f-kim').value.trim(); if (v && !F.z.includes(v)) F.z = [...F.z, v]; render(); },
+  'wazne-form': () => { F.a = !F.a; if (F.a && +F.r < 0) F.r = 60; render(); },
   'odlicz-form': () => { F.o = !F.o; render(); },
   odlicz: b => { const e = store.list.find(x => x.id === b.dataset.id); if (!e) return; const n = { ...e, o: !e.o, ch: Date.now() }; commit([set(n)], { a: 'edit', ev: n, old: e }); },
   usun: async () => { const e = store.list.find(x => x.id === F.id); back(); if (e) remove(e); },

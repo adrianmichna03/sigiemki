@@ -7,7 +7,7 @@
             <ImageView android:layout_width="wrap_content" android:layout_height="match_parent" android:src="@drawable/c_2"/>
             <ImageView android:layout_width="wrap_content" android:layout_height="match_parent" android:src="@drawable/c_2"/>
         </LinearLayout>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/na_dzis" android:textSize="13sp" android:text="grudnia"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/na_dzis_dim" android:textSize="13sp" android:text="grudnia"/>
     </LinearLayout>
     <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="10dp" android:layout_marginBottom="-3dp" android:layout_weight="1" android:orientation="vertical">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
@@ -16,7 +16,7 @@
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_weight="1" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/dim" android:textSize="11.5sp"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginBottom="3dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp" android:background="@drawable/w_san">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginBottom="3dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp" android:background="@drawable/w_wpis">
                     <ImageView android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/i_noc" android:tint="@color/san"/>
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="9dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/ink" android:textSize="14.5sp" android:textStyle="bold" android:text="Sandra, nocka"/>
@@ -31,12 +31,12 @@
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_weight="1" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/dim" android:textSize="11.5sp" android:text="śr 23"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:layout_marginBottom="3dp" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="9dp" android:background="@drawable/w_adi">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:layout_marginBottom="3dp" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="9dp" android:background="@drawable/w_wpis">
                     <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/i_zdrowie" android:tint="@color/adi"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/ink" android:textSize="13sp" android:textStyle="bold" android:text="Dentysta"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/dim" android:textSize="12sp" android:text="10:00"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:layout_marginBottom="3dp" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="9dp" android:background="@drawable/w_raz">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:layout_marginBottom="3dp" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="9dp" android:background="@drawable/w_wpis">
                     <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/i_wyjscie" android:tint="@color/raz"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/ink" android:textSize="13sp" android:textStyle="bold" android:text="Kino"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/dim" android:textSize="12sp" android:text="18:30"/>
@@ -49,7 +49,7 @@
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_weight="1" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/dim" android:textSize="11.5sp" android:text="czw 24"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:layout_marginBottom="3dp" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="9dp" android:background="@drawable/w_san">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:layout_marginBottom="3dp" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="7dp" android:paddingEnd="9dp" android:background="@drawable/w_wpis">
                     <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/i_studia" android:tint="@color/san"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/ink" android:textSize="13sp" android:textStyle="bold" android:text="Sandra, zajęcia"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/dim" android:textSize="12sp" android:text="8:30–17:30"/>

@@ -50,6 +50,6 @@
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="@color/na_dzis"
+        android:textColor="@color/na_dzis_dim"
         android:textSize="13sp" />
 </LinearLayout>
