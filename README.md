@@ -26,7 +26,7 @@ Wydarzenia są w bazie Firebase i widzą je tylko dwa konta. W tym repozytorium 
     node test/logic.test.js
     javac -encoding UTF-8 -d /tmp/testy android/java/pl/sigiemki/Plan.java test/PlanTest.java && java -cp /tmp/testy pl.sigiemki.PlanTest
 
-Po każdej zmianie w `android/` GitHub uruchamia też aplikację na emulatorze (`test/android/`): zakładka Actions, „Test na emulatorze”, zrzuty ekranu są w Artifacts.
+Po każdej zmianie w `android/` GitHub uruchamia też aplikację na emulatorze (`test/android/`): zakładka Actions, „Test na emulatorze”, zrzuty ekranu trafiają do gałęzi `zrzuty`.
 
 ## Uruchomienie od zera
 

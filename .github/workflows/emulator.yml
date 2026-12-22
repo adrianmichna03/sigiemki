@@ -20,3 +20,21 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: 'zrzuty-${{ matrix.api }}', path: zrzuty, retention-days: 7 }
+  zrzuty:
+    needs: emulator
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: zrzuty }
+      - name: Zrzuty ekranu do gałęzi „zrzuty”
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd zrzuty
+          rm -f */logcat.txt */emulator.txt
+          git init -q -b zrzuty
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Zrzuty z testu ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" zrzuty
