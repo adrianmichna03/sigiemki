@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pl.sigiemki.host">
+    <queries><package android:name="pl.sigiemki" /></queries>
+    <application android:label="Test widgetu" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <activity android:name=".Host" android:exported="true" />
+    </application>
+</manifest>

@@ -13,7 +13,7 @@ Wydarzenia są w bazie Firebase i widzą je tylko dwa konta. W tym repozytorium 
 | `web/wersja.json` | numer aplikacji na Androida |
 | `android/` | okno ze stroną, widget, przypomnienia, `build.sh` |
 | `firestore.rules` | kopia reguł dostępu do bazy (bez identyfikatorów kont) |
-| `test/` | testy obliczeń |
+| `test/` | testy obliczeń i test na emulatorze |
 
 ## Jak działa aktualizacja
 
@@ -25,6 +25,8 @@ Wydarzenia są w bazie Firebase i widzą je tylko dwa konta. W tym repozytorium 
 
     node test/logic.test.js
     javac -encoding UTF-8 -d /tmp/testy android/java/pl/sigiemki/Plan.java test/PlanTest.java && java -cp /tmp/testy pl.sigiemki.PlanTest
+
+Po każdej zmianie w `android/` GitHub uruchamia też aplikację na emulatorze (`test/android/`): zakładka Actions, „Test na emulatorze”, zrzuty ekranu są w Artifacts.
 
 ## Uruchomienie od zera
 
