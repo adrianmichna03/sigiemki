@@ -27,6 +27,7 @@ BUSY: list[dict[str, object]] = [
     ev(2, "san", "egzamin", "Chemia", "18:00"),
     ev(2, "raz", "urodziny", "Urodziny mamy"),
     ev(2, "adi", "inne", "Mechanik", "12:00"),
+    *[ev(0, "adi", "inne", t, soon.strftime("%H:%M"), d=str(soon.date()), r=60) for t in ("Zakupy", "Fryzjer", "Poczta")],
     ev(0, "raz", "wyjscie", "Teatr", soon.strftime("%H:%M"), d=str(soon.date()), r=60, a=True),
 ]
 late: datetime = now + timedelta(minutes=30)  # czas przypomnienia minął pół godziny temu, więc dzwoni od razu

@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.os.Build;
+import android.service.notification.StatusBarNotification;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -88,13 +89,17 @@ public class Reminders extends BroadcastReceiver {
         ch.setVibrationPattern(new long[] {0, 700, 400, 700, 400, 700, 1000});
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         n.createNotificationChannel(ch);
+        // Własna grupa z nagłówkiem. Bez niej Android 16 dokleja budzik do innych powiadomień i go wycisza.
+        n.notify(LOUD, 3, new Notification.Builder(c, LOUD).setSmallIcon(R.drawable.ic_powiadomienie).setColor(0xFFC22B2B)
+                .setContentTitle("Ważne wydarzenia").setGroup(LOUD).setGroupSummary(true)
+                .setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN).setAutoCancel(true).build());
         int code = 100_000 + (e.id.hashCode() & 0xffff), flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
         PendingIntent off = PendingIntent.getBroadcast(c, code, new Intent(c, Reminders.class).setAction(OFF).putExtra(ID, e.id), flags);
         PendingIntent screen = PendingIntent.getActivity(c, code, new Intent(c, AlarmActivity.class).putExtra(ID, e.id)
                 .putExtra("title", e.name()).putExtra("text", text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags);
         Notification a = new Notification.Builder(c, LOUD).setSmallIcon(R.drawable.ic_powiadomienie).setColor(0xFFC22B2B)
                 .setContentTitle("Ważne: " + e.name()).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
-                .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true)
+                .setGroup(LOUD).setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true)
                 .setTimeoutAfter(RINGING).setContentIntent(screen).setFullScreenIntent(screen, true)
                 .addAction(new Notification.Action.Builder(null, "Wyłącz", off).build()).build();
         a.flags |= Notification.FLAG_INSISTENT;
@@ -106,5 +111,9 @@ public class Reminders extends BroadcastReceiver {
         NotificationManager n = c.getSystemService(NotificationManager.class);
         n.cancel(id, 2);
         n.cancel(id, 1);
+        for (StatusBarNotification x : n.getActiveNotifications()) {
+            if (LOUD.equals(x.getNotification().getGroup()) && x.getId() != 3 && !id.equals(x.getTag())) return;
+        }
+        n.cancel(LOUD, 3); // sam nagłówek nie ma już po co wisieć
     }
 }
