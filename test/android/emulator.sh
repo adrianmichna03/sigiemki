@@ -118,6 +118,14 @@ zrzut 8-budzik 10
 "$A" shell dumpsys power | grep -E 'mWakefulness=' | head -1
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | head -2
 "$A" shell cmd notification list | grep -q '|pl.sigiemki|2|x0|' || { echo "Budzik nie dzwoni"; exit 1; }
+if ! "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q AlarmActivity; then
+  echo "Budzik nie zapalił ekranu"
+  "$A" shell appops get pl.sigiemki | head -20 || true
+  "$A" shell dumpsys activity service com.android.systemui 2> /dev/null | grep -iE 'pl.sigiemki' | grep -iE 'fsi|full|interrupt|hun|wak' | tail -15 || true
+  "$A" shell dumpsys notification --noredact | grep -A45 'pkg=pl.sigiemki .*id=2' | head -60 || true
+  "$A" logcat -d | grep -iE 'pl.sigiemki|FullScreen|WAKE_REASON' | tail -40 || true
+  exit 1
+fi
 "$A" shell input tap $(srodek 'Wyłącz')
 "$A" shell input keyevent WAKEUP; "$A" shell locksettings clear --old 1234; "$A" shell wm dismiss-keyguard; sleep 2
 if "$A" shell cmd notification list | grep '|pl.sigiemki|.*|x0|'; then echo "Budzik nie dał się wyłączyć"; exit 1; fi
