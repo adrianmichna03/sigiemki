@@ -113,15 +113,15 @@ zrzut 7-powiadomienie
 "$A" shell locksettings set-pin 1234 # prawdziwa blokada ekranu
 "$A" shell input keyevent POWER; sleep 8
 "$A" shell dumpsys power | grep -E 'mWakefulness=' | head -1
-"$A" shell appops get pl.sigiemki USE_FULL_SCREEN_INTENT
 dane teraz
 zrzut 8-budzik 10
 "$A" shell dumpsys power | grep -E 'mWakefulness=' | head -1
-"$A" logcat -d | grep -iE 'full.?screen.?intent|fsi' | tail -8 || true
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | head -2
-"$A" shell input tap $(srodek 'Wyłącz') || true
+"$A" shell cmd notification list | grep -q '|pl.sigiemki|2|x0|' || { echo "Budzik nie dzwoni"; exit 1; }
+"$A" shell input tap $(srodek 'Wyłącz')
 "$A" shell input keyevent WAKEUP; "$A" shell locksettings clear --old 1234; "$A" shell wm dismiss-keyguard; sleep 2
-"$A" shell dumpsys notification --noredact | grep -q 'channel=wazne ' && { echo "Budzik nie dał się wyłączyć"; exit 1; } || echo "Budzik wyłączony"
+if "$A" shell cmd notification list | grep '|pl.sigiemki|.*|x0|'; then echo "Budzik nie dał się wyłączyć"; exit 1; fi
+echo "Budzik wyłączony"
 "$A" shell am start -W -n pl.sigiemki.host/.Host > /dev/null; sleep 3
 "$A" shell cmd statusbar collapse
 
