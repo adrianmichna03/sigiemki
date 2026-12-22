@@ -105,6 +105,9 @@ for i in $(seq 40); do
   [ "$i" = 40 ] && { echo "Powiadomienie nie przyszło"; exit 1; }
   sleep 5
 done
+sleep 5; "$A" shell dumpsys notification --noredact > "$TMP/n.txt"
+grep -E 'NotificationRecord.*pkg=pl.sigiemki .*id=2 ' "$TMP/n.txt" | cut -c1-330 | tee "$OUT/budzik.txt"
+if grep -q SILENT "$OUT/budzik.txt"; then echo "System wyciszył budzik"; exit 1; fi
 grep -A60 'pkg=pl.sigiemki ' "$TMP/n.txt" | grep -E 'android\.(title|text)=' | head -2
 "$A" shell cmd statusbar expand-notifications
 zrzut 7-powiadomienie
@@ -130,7 +133,8 @@ fi
 "$A" shell input keyevent WAKEUP; "$A" shell locksettings clear --old 1234; "$A" shell wm dismiss-keyguard; sleep 2
 if "$A" shell cmd notification list | grep '|pl.sigiemki|.*|x0|'; then echo "Budzik nie dał się wyłączyć"; exit 1; fi
 echo "Budzik wyłączony"
-"$A" shell am start -W -n pl.sigiemki.host/.Host > /dev/null; sleep 3
+"$A" shell input swipe 540 1900 540 500 200; "$A" shell input keyevent HOME; sleep 3
+"$A" shell am start -W -n pl.sigiemki.host/.Host > /dev/null; sleep 8
 "$A" shell cmd statusbar collapse
 
 echo "== Dotknięcie dnia w widgecie"

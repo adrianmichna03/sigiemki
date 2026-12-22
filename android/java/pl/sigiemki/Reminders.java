@@ -15,6 +15,7 @@ import android.service.notification.StatusBarNotification;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Przypomnienia: zwykłe powiadomienie, a przy ważnych wydarzeniach dodatkowo budzik. Ustawiony jest zawsze tylko najbliższy alarm, a po nim kolejny. */
@@ -44,7 +45,7 @@ public class Reminders extends BroadcastReceiver {
         m.cancel(ring);
         if (!Data.loggedIn(c)) return;
         long now = System.currentTimeMillis(), from = Math.max(Data.prefs(c).getLong(SHOWN, now), now - LATE);
-        List<Plan.Alarm> all = Plan.alarms(Data.events(c));
+        List<Plan.Alarm> all = Plan.alarms(Data.events(c)), due = new ArrayList<>();
         for (Plan.Alarm a : all) {
             long at = ms(a.at);
             if (at > now) {
@@ -53,8 +54,10 @@ public class Reminders extends BroadcastReceiver {
                 break;
             }
             // nie przypominamy o czymś dodanym już po czasie przypomnienia ani o tym, co się zaczęło
-            if (at > from && a.event.changed <= at && ms(a.until) > now) show(c, a.event, a.loud);
+            if (at > from && a.event.changed <= at && ms(a.until) > now) due.add(a);
         }
+        for (Plan.Alarm a : due) if (a.loud) show(c, a.event, true); // najpierw budziki, inne nie mogą ich zagłuszyć
+        for (Plan.Alarm a : due) if (!a.loud) show(c, a.event, false);
         Data.prefs(c).edit().putLong(SHOWN, now).apply();
     }
 
