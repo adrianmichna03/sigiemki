@@ -153,12 +153,13 @@ ${w ? `<div class="s3">${[['08:00', '20:00', 'dzień 8–20'], ['20:00', '08:00'
     const groups = {}; for (const x of [...store.log].sort((a, b) => b.at - a.at).slice(0, 100)) (groups[L.iso(new Date(x.at))] = groups[L.iso(new Date(x.at))] || []).push(x);
     const has = id => store.list.some(e => e.id === id);
     const row = x => {
-      const san = x.by === 'san', ev = x.ev || x.old, verb = { add: 'dodał', edit: 'zmienił', del: san ? 'usunę' : 'usunął', imp: 'wgrał' }[x.a] + (san ? (x.a === 'del' ? 'ła' : 'a') : '');
+      const back = x.a === 'imp' && !x.n.length; // cofnięte wgranie
+      const san = x.by === 'san', ev = x.ev || x.old, verb = back ? (san ? 'cofnęła wgranie' : 'cofnął wgranie') : { add: 'dodał', edit: 'zmienił', del: san ? 'usunę' : 'usunął', imp: 'wgrał' }[x.a] + (san ? (x.a === 'del' ? 'ła' : 'a') : '');
       const clock = new Date(x.at).toLocaleTimeString('pl-PL', { hour: 'numeric', minute: '2-digit' });
       const what = x.a === 'imp' ? (x.m ? `grafik na ${MM[+x.m.slice(5) - 1]}` : 'wydarzenia') : ev.k === 'praca' ? `${L.shift(ev)}${ev.w === 'san' ? ' Sandry' : ''}` : ev.t;
-      const det = x.a === 'imp' ? `${x.n.length} ${x.m ? L.plural(x.n.length, 'zmiana', 'zmiany', 'zmian') : L.plural(x.n.length, 'wydarzenie', 'wydarzenia', 'wydarzeń')}` : x.a === 'edit' ? diffTxt(x.old, x.ev) : `${full(ev.d)}, ${range(ev)}`;
-      const can = x.a === 'add' ? has(ev.id) : x.a === 'del' ? !has(ev.id) : x.a === 'edit' ? store.list.some(e => e.id === ev.id && e.ch === x.ev.ch) : x.n.some(e => has(e.id));
-      return `<div class="wr ${x.by}"><span class="ik num" aria-hidden="true" style="flex:none">${WHO[x.by][0]}</span><span class="sr"><b>${WHO[x.by]} ${verb}: ${esc(what)}</b><span class="dim">${esc(det)}, o ${clock}</span></span>${can ? `<button class="maly" data-a="cofnij" data-id="${esc(x.id)}">${x.a === 'del' ? 'Przywróć' : 'Cofnij'}</button>` : ''}</div>`;
+      const det = x.a === 'imp' ? ((n, w) => `${n} ${L.plural(n, ...w)}`)((back ? x.o : x.n).length, x.m ? ['zmiana', 'zmiany', 'zmian'] : ['wydarzenie', 'wydarzenia', 'wydarzeń']) : x.a === 'edit' ? diffTxt(x.old, x.ev) : `${full(ev.d)}, ${range(ev)}`;
+      const can = x.a === 'add' ? has(ev.id) : x.a === 'del' ? !has(ev.id) : x.a === 'edit' ? store.list.some(e => e.id === ev.id && e.ch === x.ev.ch) : back ? x.o.length && x.o.every(e => e.d && !has(e.id)) : x.n.some(e => has(e.id));
+      return `<div class="wr ${x.by}"><span class="ik num" aria-hidden="true" style="flex:none">${WHO[x.by][0]}</span><span class="sr"><b>${WHO[x.by]} ${verb}: ${esc(what)}</b><span class="dim">${esc(det)}, o ${clock}</span></span>${can ? `<button class="maly" data-a="cofnij" data-id="${esc(x.id)}">${x.a === 'del' || back ? 'Przywróć' : 'Cofnij'}</button>` : ''}</div>`;
     };
     return head('', 'Historia zmian', close(), ' ') + `<main class="stos">${Object.entries(groups).map(([d, xs]) => `<section><h2 style="padding:0 4px 8px;font-size:19px">${d === today ? 'Dziś' : full(d)}</h2><div class="box">${xs.map(row).join('')}</div></section>`).join('') || '<p class="dim" style="padding:0 4px">Tu zobaczysz, kto, co i kiedy zmienił. Na razie nie ma żadnych zmian.</p>'}</main>`;
   },
@@ -256,7 +257,8 @@ const undo = async x => {
   if (x.a === 'add') return commit([del(x.ev.id)], { a: 'del', ev: null, old: x.ev });
   if (x.a === 'del') return commit([set({ ...x.old, ch: t })], { a: 'add', ev: { ...x.old, ch: t }, old: null });
   if (x.a === 'edit') return commit([set({ ...x.old, ch: t })], { a: 'edit', ev: { ...x.old, ch: t }, old: x.ev });
-  return commit([...x.n.map(e => del(e.id)), ...x.o.map(set)], { a: 'imp', m: x.m, n: x.o, o: x.n });
+  const now = store.list.filter(e => x.n.some(i => i.id === e.id)); // pełna treść, żeby cofnięcie też dało się cofnąć
+  return commit([...now.map(e => del(e.id)), ...x.o.map(set)], { a: 'imp', m: x.m, n: x.o, o: now });
 };
 const blank = (d, h = '', w) => { const e = h ? L.pad((+h.slice(0, 2) + 1) % 24) + h.slice(2) : ''; return { id: '', d, h, e, t: '', w: w || store.me, k: 'inne', z: [], p: '', n: '', o: false, r: 60 }; };
 const openForm = f => { F = { ...f, z: [...(f.z || [])], p: f.p || '', n: f.n || '', r: f.r ?? 60 }; go({ v: 'formularz' }); };
@@ -277,7 +279,7 @@ const A = {
   'odlicz-form': () => { F.o = !F.o; render(); },
   odlicz: b => { const e = store.list.find(x => x.id === b.dataset.id); if (!e) return; const n = { ...e, o: !e.o, ch: Date.now() }; commit([set(n)], { a: 'edit', ev: n, old: e }); },
   usun: async () => { const e = store.list.find(x => x.id === F.id); back(); if (e) remove(e); },
-  cofnij: b => { const x = store.log.find(i => i.id === b.dataset.id); if (x) undo(x); },
+  cofnij: b => { const x = store.log.find(i => i.id === b.dataset.id); if (!x) return; if (x.a === 'imp' && x.n.length && !b.dataset.pewne) { b.dataset.pewne = 1; b.textContent = `Usunąć ${x.n.filter(e => store.list.some(i => i.id === e.id)).length}?`; return; } undo(x); },
   motyw: b => { LS('motyw', b.dataset.v); theme(); render(); },
   'osoba-test': () => store.demo.switch(), 'reset-test': () => { store.demo.reset(); toast('Przywrócono pierwotne wydarzenia.'); }, wyloguj: () => store.out()
 };
