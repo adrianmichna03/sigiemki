@@ -99,7 +99,7 @@ zrzut 5-powiadomienie
 "$A" shell cmd statusbar collapse
 
 echo "== Dotknięcie dnia w widgecie"
-"$A" shell input tap $(punkt ', [0-9]+ [a-zń]+')
+"$A" shell input tap $(punkt '[a-zś]+ [0-9]+ [a-zźś]+')
 sleep 8
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | head -2
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q 'pl.sigiemki/.MainActivity'
