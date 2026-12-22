@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDate;
@@ -88,11 +89,18 @@ public class WeekWidget extends AppWidgetProvider {
         return height == 0 ? 3 : Math.max(1, Math.min(9, (height - 106) / 23));
     }
 
+    /** Na wąskim widgecie tekst i odstępy są mniejsze, żeby w kafelku zmieściło się „11–22”. */
+    private static boolean narrow(Bundle options) {
+        int width = options == null ? 0 : options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        return width > 0 && width < 300;
+    }
+
     private static RemoteViews build(Context c, Bundle options) {
         LocalDate today = LocalDate.now(), mon = Plan.monday(today).plusWeeks(away(c));
         boolean in = Data.loggedIn(c);
         List<Plan.Event> all = Data.events(c);
-        int rows = rows(options);
+        int rows = rows(options), px = Math.round(c.getResources().getDisplayMetrics().density);
+        boolean narrow = narrow(options);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setTextViewText(R.id.zakres, Plan.week(mon));
         v.setOnClickPendingIntent(R.id.wstecz, tap(c, PREV));
@@ -105,6 +113,7 @@ public class WeekWidget extends AppWidgetProvider {
             LocalDate d = mon.plusDays(i);
             boolean now = d.equals(today);
             RemoteViews day = new RemoteViews(c.getPackageName(), R.layout.widget_dzien);
+            if (narrow) day.setViewPadding(R.id.dzien, px, 0, px, 0);
             day.setTextViewText(R.id.nazwa, Plan.DNI[i]);
             day.setTextViewText(now ? R.id.numer_dzis : R.id.numer, String.valueOf(d.getDayOfMonth()));
             day.setViewVisibility(R.id.numer_dzis, now ? View.VISIBLE : View.GONE);
@@ -115,7 +124,7 @@ public class WeekWidget extends AppWidgetProvider {
                 Plan.Chip x = chips.get(n);
                 spoken.append(", ").append(Plan.person(x.who)).append(' ').append(x.text);
                 boolean more = n == rows - 1 && chips.size() > rows;
-                if (n < rows) day.addView(R.id.wpisy, chip(c, more ? "" : x.who, more ? "+" + (chips.size() - n) : x.text));
+                if (n < rows) day.addView(R.id.wpisy, chip(c, more ? "" : x.who, more ? "+" + (chips.size() - n) : x.text, narrow));
             }
             day.setContentDescription(R.id.dzien, spoken);
             day.setOnClickPendingIntent(R.id.dzien, MainActivity.open(c, 100 + i, d));
@@ -124,11 +133,12 @@ public class WeekWidget extends AppWidgetProvider {
         return v;
     }
 
-    private static RemoteViews chip(Context c, String who, String text) {
+    private static RemoteViews chip(Context c, String who, String text, boolean narrow) {
         int layout = who.equals("adi") ? R.layout.widget_adi : who.equals("san") ? R.layout.widget_san
                 : who.equals("raz") ? R.layout.widget_raz : R.layout.widget_reszta;
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         v.setTextViewText(R.id.wpis, text);
+        if (narrow) v.setTextViewTextSize(R.id.wpis, TypedValue.COMPLEX_UNIT_SP, 10);
         return v;
     }
 }

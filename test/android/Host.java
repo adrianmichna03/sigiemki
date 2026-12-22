@@ -11,7 +11,7 @@ import android.widget.LinearLayout;
 
 /** Ekran tylko do testów: pokazuje widget Sigiemek w kilku rozmiarach, tak jak robi to ekran główny telefonu. */
 public class Host extends Activity {
-    private static final int[][] DP = {{370, 120}, {370, 190}, {250, 160}, {370, 290}};
+    private static final int[][] DP = {{370, 128}, {370, 190}, {250, 160}, {370, 280}};
     private AppWidgetHost host;
 
     @Override
