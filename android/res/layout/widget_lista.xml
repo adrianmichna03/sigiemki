@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gdy wpisów jest więcej niż miejsca: dni można przewijać. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/w_tlo"
+    android:baselineAligned="false"
+    android:clipToOutline="true"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <include layout="@layout/widget_data" />
+
+    <ListView
+        android:id="@+id/dni"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_marginBottom="-3dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:listSelector="@android:color/transparent"
+        android:scrollbars="none" />
+</LinearLayout>

@@ -22,7 +22,7 @@ import java.time.LocalDate;
 
 /** Pokazuje stronę Sigiemek, a widgetowi i przypomnieniom przekazuje kopię wydarzeń. */
 public class MainActivity extends Activity {
-    private static final String DAY = "day";
+    static final String DAY = "day";
     private String address, pendingDay;
     private WebView web;
 
@@ -31,6 +31,12 @@ public class MainActivity extends Activity {
         Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (day != null) i.putExtra(DAY, day.toString());
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Szablon dla przewijanej listy w widgecie: dzień dopisuje dopiero dotknięty wiersz. */
+    static PendingIntent openAny(Context c) {
+        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, 98, i, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     @Override
@@ -150,7 +156,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void save(String json) {
             if (!Data.save(getApplicationContext(), json)) return;
-            WeekWidget.renderAll(getApplicationContext());
+            DaysWidget.renderAll(getApplicationContext());
             Reminders.schedule(getApplicationContext());
             runOnUiThread(MainActivity.this::askForNotifications);
         }
@@ -158,7 +164,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void clear() {
             Data.clear(getApplicationContext());
-            WeekWidget.renderAll(getApplicationContext());
+            DaysWidget.renderAll(getApplicationContext());
             Reminders.schedule(getApplicationContext());
         }
 

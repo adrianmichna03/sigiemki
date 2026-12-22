@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Z rysunki.js. Kolor nadaje widget. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp" android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M3.81 8.72 C3.81 8.72, 3.81 8.72, 3.81 8.72 M3.81 8.72 C3.81 8.72, 3.81 8.72, 3.81 8.72 M3.05 14.46 C5.44 13.05, 7.34 11.72, 9.58 8.56 M3.64 14.61 C6.23 12.38, 8.75 9.79, 10.31 8.46 M2.38 20.75 C5.43 16.92, 9.69 13.83, 15.21 9.21 M2.7 19.84 C6.93 17.05, 11.15 13.47, 14.72 8.85 M2.48 25.85 C9.23 19.16, 15.83 15.91, 23.01 7.1 M3.79 24.56 C7.99 20.62, 11.55 16.75, 22.74 8.2 M12.14 22.63 C16.78 20.1, 22.94 14.22, 26.78 10.39 M11.05 23.46 C14.92 20.11, 19.62 16.43, 26.46 9.02 M15.48 25.49 C19.87 20.57, 24.7 17.1, 28.6 14.41 M15.07 25.46 C18.62 21.58, 22.62 17.54, 28.14 13.11 M22.84 24.24 C24.53 22.9, 25.27 21.84, 28.38 18.11 M22.91 23.92 C23.79 22.66, 25.57 21.49, 28.61 18.81 M26.92 25.39 C27.49 25.11, 27.66 24.78, 28.55 24.3 M27.05 25.49 C27.32 25.16, 27.68 24.86, 28.5 24.14" android:strokeColor="#FF000000" android:strokeWidth="1.5" android:strokeAlpha="0.55"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M3.5 9 C6.96 5.17, 11.06 8.15, 14.5 9.79 M3.61 9.06 C6.75 7.52, 12.69 5.15, 15.9 8.16 M16 9.5 C18.61 6.38, 25.07 6.23, 27.69 8.78 M15.91 8.4 C19.3 5.76, 23.95 6.4, 28.89 10.32 M29.54 10.15 C28.29 14.53, 28.38 19.68, 28.99 24.63 M29.01 9.28 C28.7 13.66, 29.2 18.34, 28.05 24.76 M28.5 25 C23.3 23.31, 20.88 21.8, 14.99 25.66 M29.01 26.2 C23.11 22.4, 19.26 22.74, 14.96 27.21 M16 25.5 C10.61 21.45, 7.18 21.88, 4.36 25.44 M14.52 26.12 C13.09 22.96, 7.45 23.47, 4.62 25.6 M4.69 25.68 C2.93 19.84, 3.25 13.32, 4.6 9.48 M4.03 24.89 C3.1 19.86, 3.99 15.98, 4.05 8.86" android:strokeColor="#FF000000" android:strokeWidth="2.1"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M16.5 10.49 C15.73 12.2, 16.94 15.79, 15.8 25.66 M15.89 8.99 C16.17 14.96, 15.69 21.55, 16.21 24.43" android:strokeColor="#FF000000" android:strokeWidth="2.1"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

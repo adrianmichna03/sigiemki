@@ -11,7 +11,7 @@ Wydarzenia są w bazie Firebase i widzą je tylko dwa konta. W tym repozytorium 
 | `web/app.js`, `web/style.css` | ekrany i wygląd |
 | `web/store.js`, `web/config.js` | logowanie i wspólny zapis (Firebase) |
 | `web/wersja.json` | numer aplikacji na Androida |
-| `android/` | okno ze stroną, widget, przypomnienia, `build.sh` |
+| `android/` | okno ze stroną, widget, przypomnienia, `build.sh`, odręczne ikonki (`rysunki.js`) |
 | `firestore.rules` | kopia reguł dostępu do bazy (bez identyfikatorów kont) |
 | `test/` | testy obliczeń i test na emulatorze |
 

@@ -23,7 +23,7 @@ public class Reminders extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         schedule(c);
-        WeekWidget.renderAll(c);
+        DaysWidget.renderAll(c);
     }
 
     /** Pokazuje to, na co przyszedł czas, i ustawia następny alarm. Wołać po każdej zmianie wydarzeń. */

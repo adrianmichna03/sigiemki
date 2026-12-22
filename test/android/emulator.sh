@@ -62,29 +62,33 @@ if [ "$API" -ge 33 ]; then "$A" shell pm grant pl.sigiemki android.permission.PO
 "$A" shell am start -W -n pl.sigiemki/.MainActivity
 zrzut 1-logowanie 15
 
-echo "== Dane dla widgetu i przypomnienia"
-"$A" shell input keyevent HOME; sleep 2
 P=/data/data/pl.sigiemki
-"$A" shell "kill -9 \$(pidof pl.sigiemki)" || true
-python3 "$TU/dane.py" > "$TMP/p.xml"
-"$A" push "$TMP/p.xml" /data/local/tmp/p.xml > /dev/null
-"$A" shell "mkdir -p $P/shared_prefs && cp /data/local/tmp/p.xml $P/shared_prefs/sigiemki.xml && U=\$(stat -c %u $P) \
-  && chown -R \$U:\$U $P/shared_prefs && chmod 771 $P/shared_prefs && chmod 660 $P/shared_prefs/sigiemki.xml && restorecon -RD $P/shared_prefs"
-"$A" shell am broadcast -n pl.sigiemki/.Reminders
-sleep 2
-"$A" shell dumpsys alarm | grep -A3 'PRZYPOMNIJ' | head -8 | tee "$OUT/alarm.txt"
-[ -s "$OUT/alarm.txt" ] || { echo "Alarm nie został ustawiony"; exit 1; }
+dane() { # podmienia wydarzenia w telefonie i odświeża widget
+  "$A" shell "kill -9 \$(pidof pl.sigiemki)" || true
+  python3 "$TU/dane.py" "$1" > "$TMP/p.xml"
+  "$A" push "$TMP/p.xml" /data/local/tmp/p.xml > /dev/null
+  "$A" shell "mkdir -p $P/shared_prefs && cp /data/local/tmp/p.xml $P/shared_prefs/sigiemki.xml && U=\$(stat -c %u $P) \
+    && chown -R \$U:\$U $P/shared_prefs && chmod 771 $P/shared_prefs && chmod 660 $P/shared_prefs/sigiemki.xml && restorecon -RD $P/shared_prefs"
+  "$A" shell am broadcast -n pl.sigiemki/.Reminders > /dev/null
+}
 
 echo "== Widget"
+"$A" shell input keyevent HOME; sleep 2
 "$A" shell appwidget grantbind --package pl.sigiemki.host --user 0
 "$A" shell cmd uimode night no
+dane malo
 "$A" shell am start -W -n pl.sigiemki.host/.Host
-zrzut 2-widget-dzien 6
-"$A" shell input tap $(punkt 'Następny tydzień')
-zrzut 3-widget-nastepny
-"$A" shell input tap $(punkt 'Poprzedni tydzień')
+zrzut 2-malo-dzien 6
 "$A" shell cmd uimode night yes
-zrzut 4-widget-noc 6
+zrzut 3-malo-noc 6
+dane duzo
+zrzut 4-duzo-noc 6
+"$A" shell dumpsys alarm | grep -A3 'PRZYPOMNIJ' | head -8 | tee "$OUT/alarm.txt"
+[ -s "$OUT/alarm.txt" ] || { echo "Alarm nie został ustawiony"; exit 1; }
+"$A" shell input swipe 700 480 700 330 400
+zrzut 5-po-przewinieciu
+"$A" shell cmd uimode night no
+zrzut 6-duzo-dzien 6
 
 echo "== Przypomnienie"
 for i in $(seq 40); do
@@ -95,15 +99,15 @@ for i in $(seq 40); do
 done
 grep -A60 'pkg=pl.sigiemki ' "$TMP/n.txt" | grep -E 'android\.(title|text)=' | head -2
 "$A" shell cmd statusbar expand-notifications
-zrzut 5-powiadomienie
+zrzut 7-powiadomienie
 "$A" shell cmd statusbar collapse
 
 echo "== Dotknięcie dnia w widgecie"
-"$A" shell input tap $(punkt '[a-zś]+ [0-9]+ [a-zźś]+')
+"$A" shell input tap $(punkt 'jutro, ')
 sleep 8
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | head -2
 "$A" shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q 'pl.sigiemki/.MainActivity'
-zrzut 6-po-dotknieciu 4
+zrzut 8-po-dotknieciu 4
 
 echo "== Awarie"
 "$A" logcat -b crash -d > "$OUT/awarie.txt"

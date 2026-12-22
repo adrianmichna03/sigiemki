@@ -24,10 +24,13 @@ class PlanTest {
         return s.toString().trim();
     }
 
-    static String chips(LocalDate d, Plan.Event... e) {
+    /** Wpisy widgetu: osoba, rysunek, tytuł / krótki dopisek / pełny dopisek. */
+    static String entries(LocalDate d, String now, Plan.Event... e) {
         List<String> s = new ArrayList<>();
-        for (Plan.Chip x : Plan.chips(Arrays.asList(e), d)) s.add(x.who + " " + x.text);
-        return s.toString();
+        for (Plan.Entry x : Plan.entries(Arrays.asList(e), d, LocalDateTime.parse(now))) {
+            s.add(x.who + " " + x.icon + " " + x.title + " / " + x.time + " / " + x.more);
+        }
+        return String.join("\n", s);
     }
 
     public static void main(String[] a) {
@@ -46,13 +49,27 @@ class PlanTest {
         eq(free(sob, ev("2026-12-25", "2026-12-27", "", "", "adi", "wyjazd", "Zakopane", 60)), "");
         eq(free(nd, ev("2026-12-25", "2026-12-27", "", "16:00", "adi", "wyjazd", "Zakopane", 60)), "960-1320");
 
-        eq(chips(wt, noc), "[san 20–8]");
-        eq(chips(sob), "[raz 8–22]");
-        eq(chips(sob, ev("2026-12-26", "", "08:00", "09:30", "adi", "studia", "", 60), ev("2026-12-26", "", "12:00", "13:30", "adi", "studia", "", 60)), "[adi 8–14, raz 14–22]");
-        eq(chips(wt, ev("2026-12-22", "", "12:30", "", "san", "inne", "Kurs", 60), ev("2026-12-22", "", "", "", "adi", "inne", "Urlop", 60),
-                ev("2026-12-20", "2026-12-23", "", "", "adi", "wyjazd", "Zakopane", 60), ev("2026-12-22", "", "10:00", "", "san", "egzamin", "x", 60)), "[adi Urlop, adi wyjazd, san egz., san 12:30]");
-        eq(Plan.week(Plan.monday(wt)), "21–27 grudnia");
-        eq(Plan.week(Plan.monday(LocalDate.of(2027, 1, 3))), "28 gru – 3 sty");
+        String dzis = "2026-12-22T12:00";
+        Plan.Event nocka = Plan.event("n", "2026-12-22", "", "20:00", "08:00", "Praca", "san", "praca", "", "Jan K.", 60, 0);
+        eq(entries(wt, dzis), "");
+        eq(entries(wt, dzis, nocka), "san noc Sandra, nocka / 20:00–8:00 / 20:00–8:00, z: Jan K.");
+        eq(entries(wt.plusDays(1), dzis, nocka), "");
+        eq(entries(wt.plusDays(1), "2026-12-23T07:59", nocka), "san noc Sandra, nocka / trwa do 8:00 / trwa do 8:00, z: Jan K.");
+        eq(entries(wt.plusDays(1), "2026-12-23T08:00", nocka), "");
+        eq(entries(sob, dzis), "raz razem Cały dzień razem / wolne / wspólny wolny czas");
+        eq(entries(sob, dzis, ev("2026-12-26", "", "12:00", "13:30", "adi", "studia", "SAP, projekt", 60),
+                ev("2026-12-26", "", "18:15", "19:45", "san", "studia", "Patologia, wykład", 60), ev("2026-12-26", "", "10:30", "11:15", "adi", "studia", "SAP, wykład", 60)),
+                "raz razem Razem 8:00–10:30 i 13:30–18:15 i od 19:45 / wolne / wspólny wolny czas\n"
+                + "adi studia Adi, zajęcia / 10:30–13:30 / 10:30–13:30, SAP\nsan studia Patologia, wykład / 18:15–19:45 / Sandra, 18:15–19:45");
+        eq(entries(wt, dzis, ev("2026-12-22", "", "12:30", "", "san", "inne", "Kurs", 60), ev("2026-12-22", "", "", "", "adi", "inne", "Urlop", 60),
+                ev("2026-12-22", "", "14:00", "20:00", "san", "praca", "Praca", 60), ev("2026-12-22", "", "10:00", "", "san", "egzamin", "Chemia", 60)),
+                "adi inne Urlop /  / Adi, cały dzień\nsan egzamin Egzamin: Chemia / 10:00 / Sandra, 10:00\n"
+                + "san inne Kurs / 12:30 / Sandra, 12:30\nsan popoludnie Sandra, popołudnie / 14:00–20:00 / 14:00–20:00");
+        Plan.Event trip = ev("2026-12-21", "2026-12-23", "09:00", "18:30", "raz", "wyjazd", "Zakopane", 60);
+        eq(entries(wt.minusDays(1), dzis, trip), "raz wyjazd Zakopane / wyjazd 9:00 / Razem, wyjazd 9:00");
+        eq(entries(wt, dzis, trip), "raz wyjazd Zakopane / wyjazd / Razem, wyjazd");
+        eq(entries(wt.plusDays(1), dzis, trip), "raz wyjazd Zakopane / powrót 18:30 / Razem, powrót 18:30");
+        eq(Plan.weekday(wt) + ", " + Plan.shortDate(wt) + ", " + Plan.full(wt), "wtorek, wt 22, wt 22 grudnia");
 
         List<Plan.Alarm> al = Plan.alarms(Arrays.asList(noc, ev("2027-02-06", "", "10:00", "", "san", "egzamin", "x", Plan.TYDZIEN_I_DZIEN),
                 ev("2026-12-23", "", "", "", "adi", "inne", "x", 60), ev("2026-12-24", "", "10:00", "", "adi", "inne", "bez", -1)));

@@ -1,67 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Gdy wszystko się mieści: dni rozłożone na całą wysokość. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/w_tlo"
+    android:baselineAligned="false"
     android:clipToOutline="true"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:padding="10dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/zakres"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:text="Sigiemki"
-            android:textColor="@color/ink"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <ImageView
-            android:id="@+id/wstecz"
-            android:layout_width="44dp"
-            android:layout_height="36dp"
-            android:background="@drawable/w_guzik"
-            android:contentDescription="Poprzedni tydzień"
-            android:scaleType="center"
-            android:src="@drawable/ic_lewo" />
-
-        <ImageView
-            android:id="@+id/dalej"
-            android:layout_width="44dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/w_guzik"
-            android:contentDescription="Następny tydzień"
-            android:scaleType="center"
-            android:src="@drawable/ic_prawo" />
-    </LinearLayout>
+    <include layout="@layout/widget_data" />
 
     <LinearLayout
         android:id="@+id/dni"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="2dp"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_marginBottom="-3dp"
         android:layout_weight="1"
-        android:baselineAligned="false"
-        android:orientation="horizontal" />
-
+        android:orientation="vertical" />
 
     <TextView
         android:id="@+id/info"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
         android:layout_weight="1"
         android:gravity="center"
         android:text="Otwórz Sigiemki i zaloguj się"

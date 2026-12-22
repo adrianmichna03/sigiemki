@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cyfra z kroju Gabarito ExtraBold (SIL Open Font License). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="41.9dp" android:height="51dp" android:viewportWidth="83.7" android:viewportHeight="102">
+    <group android:translateY="1">
+        <path android:pathData="M41.9 101.9Q30.7 101.9 22.2 95.7Q13.7 89.6 9 78Q4.4 66.4 4.4 50.2Q4.4 33.9 9 22.3Q13.7 10.7 22.2 4.4Q30.7 -1.9 41.9 -1.9Q53.3 -1.9 61.7 4.4Q70 10.7 74.7 22.3Q79.3 33.9 79.3 50.2Q79.3 66.4 74.7 78Q70 89.6 61.7 95.7Q53.3 101.9 41.9 101.9ZM41.9 78.6Q47 78.6 49.8 74.7Q52.6 70.8 53.8 64.3Q55.1 57.9 55.1 50.2Q55.1 43.3 53.9 36.7Q52.7 30.1 49.9 25.9Q47.1 21.7 41.9 21.7Q36.7 21.7 33.8 25.9Q30.8 30.1 29.7 36.7Q28.6 43.3 28.6 50.2Q28.6 57.9 29.8 64.3Q31 70.8 33.9 74.7Q36.9 78.6 41.9 78.6Z" android:fillColor="@color/na_dzis" />
+    </group>
+</vector>

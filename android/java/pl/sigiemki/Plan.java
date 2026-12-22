@@ -1,20 +1,23 @@
 package pl.sigiemki;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 /** Obliczenia dla widgetu i przypomnień, bez Androida. Zasady te same co w web/logic.js, testy: test/PlanTest.java. */
 final class Plan {
-    static final String[] DNI = {"pon", "wt", "śr", "czw", "pt", "sob", "nd"};
+    private static final String[] DNI = {"pon", "wt", "śr", "czw", "pt", "sob", "nd"}, DNI_TYGODNIA = {"poniedziałek", "wtorek",
+            "środa", "czwartek", "piątek", "sobota", "niedziela"};
     static final String[] MIESIACE = {"stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
             "lipca", "sierpnia", "września", "października", "listopada", "grudnia"};
     /** Przypomnienie „tydzień i dzień wcześniej”. */
@@ -68,6 +71,11 @@ final class Plan {
 
         boolean covers(LocalDate d) {
             return !d.isBefore(day) && !d.isAfter(last);
+        }
+
+        /** Nazwa rysunku w widgecie. */
+        String icon() {
+            return !kind.equals("praca") ? kind : start == null || from() < 720 ? "dzien" : from() >= 1080 ? "noc" : "popoludnie";
         }
 
         String name() {
@@ -147,59 +155,86 @@ final class Plan {
         return out;
     }
 
-    /** Jeden kafelek w dniu widgetu. */
-    static final class Chip {
-        final String who, text;
+    /** Jeden wpis w widgecie: time to krótki dopisek, more pełny. */
+    static final class Entry {
+        final String who, icon, title, time, more;
         final int at;
 
-        Chip(String who, String text, int at) {
+        Entry(String who, String icon, String title, String time, String more, int at) {
             this.who = who;
-            this.text = text;
+            this.icon = icon;
+            this.title = title;
+            this.time = time;
+            this.more = more;
             this.at = at;
+        }
+
+        Entry(Event e, String time, int at) {
+            this(e.who, e.icon(), e.name(), time, (e.kind.equals("praca") ? "" : person(e.who) + ", ")
+                    + (time.isEmpty() ? "cały dzień" : time) + (e.place.isEmpty() ? "" : ", " + e.place)
+                    + (e.people.isEmpty() ? "" : ", z: " + e.people), at);
         }
     }
 
-    static List<Chip> chips(List<Event> all, LocalDate d) {
-        List<Chip> out = new ArrayList<>();
-        for (String w : new String[] {"adi", "san", "raz"}) { // zajęcia jednej osoby w jednym kafelku
-            int a = Integer.MAX_VALUE, b = 0;
-            for (Event e : all) {
-                if (!e.kind.equals("studia") || !e.who.equals(w) || !e.timed() || !e.day.equals(d)) continue;
-                a = Math.min(a, e.from());
-                b = Math.max(b, e.to());
-            }
-            if (b > 0) out.add(new Chip(w, a / 60 + "–" + (b + 59) / 60 % 24, a));
-        }
+    /** Wpisy jednego dnia: wspólny wolny czas, potem wydarzenia po kolei. Kilka zajęć jednej osoby to jeden wpis. */
+    static List<Entry> entries(List<Event> all, LocalDate d, LocalDateTime now) {
+        List<Entry> out = new ArrayList<>();
+        Map<String, List<Event>> classes = new TreeMap<>();
         for (Event e : all) {
-            if (!e.covers(d) || e.kind.equals("studia") && e.timed()) continue;
-            String text;
-            if (e.trip()) text = "wyjazd";
-            else if (e.kind.equals("egzamin")) text = "egz.";
-            else if (e.start == null) text = e.title;
-            else if (e.end != null && e.from() % 60 == 0 && e.to() % 60 == 0) text = e.from() / 60 + "–" + e.to() / 60 % 24;
-            else text = hm(e.from());
-            out.add(new Chip(e.who, text, e.timed() ? e.from() : -1));
+            if (e.timed() && e.day.equals(d.minusDays(1)) && d.equals(now.toLocalDate()) && e.to() > 1440 + minute(now.toLocalTime())) {
+                out.add(new Entry(e, "trwa do " + hm(e.to()), -1)); // zaczęło się wczoraj, np. nocka
+            } else if (e.covers(d) && e.timed() && e.kind.equals("studia")) {
+                classes.computeIfAbsent(e.who, w -> new ArrayList<>()).add(e);
+            } else if (e.covers(d)) {
+                out.add(new Entry(e, hours(e, d), e.timed() ? e.from() : -1));
+            }
         }
-        int[] best = null; // z wolnych okien tylko najdłuższe, żeby zmieściło się w widgecie
-        for (int[] f : free(all, d)) if (best == null || f[1] - f[0] >= best[1] - best[0]) best = f;
-        if (best != null) out.add(new Chip("raz", (best[0] + 59) / 60 + "–" + best[1] / 60, best[0]));
-        out.sort(Comparator.comparingInt((Chip x) -> x.at));
+        for (List<Event> x : classes.values()) {
+            x.sort(Comparator.comparingInt(Event::from));
+            Event first = x.get(0);
+            int end = 0;
+            Set<String> names = new LinkedHashSet<>(); // sam przedmiot, bez „, wykład”
+            for (Event e : x) {
+                end = Math.max(end, e.to());
+                names.add(e.title.split(",")[0]);
+            }
+            String time = hm(first.from()) + "–" + hm(end);
+            out.add(x.size() == 1 ? new Entry(first, hours(first, d), first.from()) : new Entry(first.who, "studia",
+                    person(first.who) + ", zajęcia", time, time + ", " + String.join(", ", names), first.from()));
+        }
+        out.sort(Comparator.comparingInt((Entry x) -> x.at));
+        List<int[]> free = free(all, d);
+        if (!free.isEmpty()) out.add(0, new Entry("raz", "razem", together(free), "wolne", "wspólny wolny czas", -1));
         return out;
     }
 
-    static LocalDate monday(LocalDate d) {
-        return d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    private static String hours(Event e, LocalDate d) {
+        if (e.trip()) {
+            if (e.day.equals(d)) return e.start == null ? "wyjazd" : "wyjazd " + hm(minute(e.start));
+            return !e.last.equals(d) ? "wyjazd" : e.end == null ? "powrót" : "powrót " + hm(minute(e.end));
+        }
+        return e.start == null ? "" : hm(e.from()) + (e.end == null ? "" : "–" + hm(e.to()));
     }
 
-    static String week(LocalDate mon) {
-        LocalDate sun = mon.plusDays(6);
-        String a = MIESIACE[mon.getMonthValue() - 1], b = MIESIACE[sun.getMonthValue() - 1];
-        return a.equals(b) ? mon.getDayOfMonth() + "–" + sun.getDayOfMonth() + " " + b
-                : mon.getDayOfMonth() + " " + a.substring(0, 3) + " – " + sun.getDayOfMonth() + " " + b.substring(0, 3);
+    private static String together(List<int[]> free) {
+        if (free.get(0)[0] == OD && free.get(0)[1] == DO) return "Cały dzień razem";
+        StringBuilder s = new StringBuilder();
+        for (int[] x : free) {
+            s.append(s.length() == 0 ? "Razem " : " i ").append(x[1] == DO ? "od " + hm(x[0]) : hm(x[0]) + "–" + hm(x[1]));
+        }
+        return s.toString();
+    }
+
+    static String weekday(LocalDate d) {
+        return DNI_TYGODNIA[d.getDayOfWeek().getValue() - 1];
+    }
+
+    static String shortDate(LocalDate d) {
+        return DNI[d.getDayOfWeek().getValue() - 1] + " " + d.getDayOfMonth();
     }
 
     static String full(LocalDate d) {
-        return DNI[d.getDayOfWeek().getValue() - 1] + " " + d.getDayOfMonth() + " " + MIESIACE[d.getMonthValue() - 1];
+        return shortDate(d) + " " + MIESIACE[d.getMonthValue() - 1];
     }
 
     /** Jedno przypomnienie: kiedy je pokazać i do kiedy ma sens. */

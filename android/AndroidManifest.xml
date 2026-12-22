@@ -27,13 +27,13 @@
         </activity>
 
         <receiver
-            android:name="pl.sigiemki.WeekWidget"
+            android:name="pl.sigiemki.DaysWidget"
             android:exported="false"
             android:label="@string/widget_nazwa">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tydzien" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget" />
         </receiver>
 
         <receiver android:name="pl.sigiemki.Reminders" android:exported="false">

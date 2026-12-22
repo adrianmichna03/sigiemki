@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cyfra z kroju Gabarito ExtraBold (SIL Open Font License). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="37.1dp" android:height="51dp" android:viewportWidth="74.3" android:viewportHeight="102">
+    <group android:translateY="1">
+        <path android:pathData="M7 100 47 16.3 49.8 23.1H4.6V0H70.3V20.1L33.2 100Z" android:fillColor="@color/na_dzis" />
+    </group>
+</vector>

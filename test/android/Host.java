@@ -11,7 +11,7 @@ import android.widget.LinearLayout;
 
 /** Ekran tylko do testów: pokazuje widget Sigiemek w kilku rozmiarach, tak jak robi to ekran główny telefonu. */
 public class Host extends Activity {
-    private static final int[][] DP = {{370, 128}, {370, 190}, {250, 160}, {370, 280}};
+    private static final int[][] DP = {{370, 190}, {300, 150}, {370, 330}};
     private AppWidgetHost host;
 
     @Override
@@ -34,7 +34,7 @@ public class Host extends Activity {
             o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, s[0]);
             o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, s[1]);
             o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, s[1]);
-            if (!m.bindAppWidgetIdIfAllowed(id, new ComponentName("pl.sigiemki", "pl.sigiemki.WeekWidget"), o)) {
+            if (!m.bindAppWidgetIdIfAllowed(id, new ComponentName("pl.sigiemki", "pl.sigiemki.DaysWidget"), o)) {
                 throw new IllegalStateException("Brak zgody na widget (appwidget grantbind)");
             }
             View v = host.createView(getApplicationContext(), id, m.getAppWidgetInfo(id));

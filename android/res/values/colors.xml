@@ -4,11 +4,12 @@
     <color name="tlo">#FFFFFF</color>
     <color name="ink">#1D2145</color>
     <color name="dim">#555B82</color>
-    <color name="guzik">#EEF1FA</color>
     <color name="adi">#2C55C8</color>
     <color name="san">#B4265F</color>
     <color name="raz">#0B6B52</color>
-    <color name="na_kolorze">#FDFDFF</color>
+    <color name="adi_t">#DDE6FF</color>
+    <color name="san_t">#FFE0EB</color>
+    <color name="raz_t">#D3F2E6</color>
     <color name="dzis">#FFC23D</color>
     <color name="na_dzis">#1D2144</color>
     <color name="ikona_tlo">#1D2145</color>
